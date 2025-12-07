@@ -15,6 +15,7 @@ func NewRouter(
 	reservationHandler *ReservationHandler,
 	organizationHandler *OrganizationHandler,
 	courtHandler *CourtHandler,
+	userHandler *UserHandler,
 	authHandler *AuthHandler,
 	authMiddleware func(http.Handler) http.Handler,
 ) http.Handler {
@@ -55,6 +56,12 @@ func NewRouter(
 			r.Get("/organizations/{orgID}/courts", courtHandler.ListCourts)
 			r.Get("/organizations/{orgID}/courts/{courtID}", courtHandler.GetCourt)
 			r.Put("/organizations/{orgID}/courts/{courtID}", courtHandler.UpdateCourt)
+
+			r.Get("/users", userHandler.ListUsers)
+			r.Get("/users/{userID}", userHandler.GetUser)
+			r.Get("/users/by-phone", userHandler.GetUserByPhone)
+			r.Get("/users/by-nickname", userHandler.GetUserByNickname)
+			r.Put("/users/{userID}/last-login", userHandler.UpdateLastLogin)
 		})
 
 		r.Post("/auth/register", authHandler.RegisterUser)

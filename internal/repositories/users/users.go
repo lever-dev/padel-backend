@@ -204,6 +204,48 @@ SET last_login_at = $1
 WHERE id = $2
 `
 
+func (r *Repository) ListUsers(ctx context.Context) ([]entities.User, error) {
+	if r.pool == nil {
+		return nil, fmt.Errorf("not connected to pool")
+	}
+
+	rows, err := r.pool.Query(ctx, listUsersQuery)
+	if err != nil {
+		return nil, fmt.Errorf("query list users: %w", err)
+	}
+	defer rows.Close()
+
+	var users []entities.User
+
+	for rows.Next() {
+		user, err := scan(rows)
+		if err != nil {
+			return nil, fmt.Errorf("scan user: %w", err)
+		}
+		users = append(users, user)
+	}
+
+	if rows.Err() != nil {
+		return nil, fmt.Errorf("rows error: %w", rows.Err())
+	}
+
+	return users, nil
+}
+
+const listUsersQuery = `
+SELECT
+	id,
+	nickname,
+	password,
+	phone_number,
+	first_name,
+	last_name,
+	created_at,
+	last_login_at
+FROM users
+ORDER BY created_at DESC
+`
+
 type rowScanner interface {
 	Scan(dest ...any) error
 }

@@ -165,3 +165,46 @@ func (s *repositorySuite) seedUsers(ctx context.Context, usersToSeed []*entities
 		s.Require().NoError(s.repo.Create(ctx, u), "seeding user %s", u.ID)
 	}
 }
+
+func (s *repositorySuite) TestList() {
+	ctx := context.Background()
+
+	users := []*entities.User{
+		{
+			ID:          "user-list-1",
+			Nickname:    "list-alice",
+			PhoneNumber: "+77010000010",
+			FirstName:   "Alice",
+			LastName:    "Smith",
+		},
+		{
+			ID:          "user-list-2",
+			Nickname:    "list-bob",
+			PhoneNumber: "+77010000011",
+			FirstName:   "Bob",
+			LastName:    "Jones",
+		},
+		{
+			ID:          "user-list-3",
+			Nickname:    "list-charlie",
+			PhoneNumber: "+77010000012",
+			FirstName:   "Charlie",
+			LastName:    "Brown",
+		},
+	}
+
+	s.seedUsers(ctx, users)
+
+	result, err := s.repo.ListUsers(ctx)
+	s.Require().NoError(err)
+	s.GreaterOrEqual(len(result), 3, "Should have at least 3 users")
+
+	foundIDs := make(map[string]bool)
+	for _, u := range result {
+		foundIDs[u.ID] = true
+	}
+
+	for _, u := range users {
+		s.True(foundIDs[u.ID], "User %s should be in the list", u.ID)
+	}
+}

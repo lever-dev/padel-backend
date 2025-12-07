@@ -113,6 +113,13 @@ definitions:
           $ref: '#/definitions/internal_controllers_http.ReservationResponse'
         type: array
     type: object
+  internal_controllers_http.ListUsersResponse:
+    properties:
+      users:
+        items:
+          $ref: '#/definitions/internal_controllers_http.UserResponse'
+        type: array
+    type: object
   internal_controllers_http.LoginRequest:
     properties:
       nickname:
@@ -266,6 +273,30 @@ definitions:
           Name is the updated organization name
           example: Updated Padel Club
         example: Updated Padel Club
+        type: string
+    type: object
+  internal_controllers_http.UserResponse:
+    properties:
+      createdAt:
+        example: "2025-11-01T10:00:00Z"
+        type: string
+      firstName:
+        example: John
+        type: string
+      id:
+        example: user-123
+        type: string
+      lastLoginAt:
+        example: "2025-11-02T14:30:00Z"
+        type: string
+      lastName:
+        example: Doe
+        type: string
+      nickname:
+        example: johnny
+        type: string
+      phoneNumber:
+        example: "+77010000000"
         type: string
     type: object
 info:
@@ -757,6 +788,135 @@ paths:
       summary: Get a reservation
       tags:
       - reservations
+  /v1/users:
+    get:
+      description: Returns a list of all users in the system
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_controllers_http.ListUsersResponse'
+        "500":
+          description: Internal Server Error
+      security:
+      - BearerAuth: []
+      summary: List all users
+      tags:
+      - users
+  /v1/users/{userID}:
+    get:
+      description: Retrieves a user by their unique ID
+      parameters:
+      - description: User ID
+        in: path
+        name: userID
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_controllers_http.UserResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/internal_controllers_http.ErrorResponse'
+        "404":
+          description: Not Found
+        "500":
+          description: Internal Server Error
+      security:
+      - BearerAuth: []
+      summary: Get a user by ID
+      tags:
+      - users
+  /v1/users/{userID}/last-login:
+    put:
+      description: Updates the last login timestamp for a user to the current time
+      parameters:
+      - description: User ID
+        in: path
+        name: userID
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/internal_controllers_http.ErrorResponse'
+        "404":
+          description: Not Found
+        "500":
+          description: Internal Server Error
+      security:
+      - BearerAuth: []
+      summary: Update user's last login timestamp
+      tags:
+      - users
+  /v1/users/by-nickname:
+    get:
+      description: Retrieves a user by their nickname
+      parameters:
+      - description: Nickname
+        in: query
+        name: nickname
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_controllers_http.UserResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/internal_controllers_http.ErrorResponse'
+        "404":
+          description: Not Found
+        "500":
+          description: Internal Server Error
+      security:
+      - BearerAuth: []
+      summary: Get a user by nickname
+      tags:
+      - users
+  /v1/users/by-phone:
+    get:
+      description: Retrieves a user by their phone number
+      parameters:
+      - description: Phone number
+        in: query
+        name: phoneNumber
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_controllers_http.UserResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/internal_controllers_http.ErrorResponse'
+        "404":
+          description: Not Found
+        "500":
+          description: Internal Server Error
+      security:
+      - BearerAuth: []
+      summary: Get a user by phone number
+      tags:
+      - users
 securityDefinitions:
   BearerAuth:
     in: header

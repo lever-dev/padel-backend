@@ -15,11 +15,13 @@ import (
 	courtRepo "github.com/lever-dev/padel-backend/internal/repositories/courts"
 	organizationRepo "github.com/lever-dev/padel-backend/internal/repositories/organization"
 	reservationRepo "github.com/lever-dev/padel-backend/internal/repositories/reservation"
-	"github.com/lever-dev/padel-backend/internal/repositories/users"
+	userRepo "github.com/lever-dev/padel-backend/internal/repositories/users"
+
 	"github.com/lever-dev/padel-backend/internal/services/auth"
 	"github.com/lever-dev/padel-backend/internal/services/court"
 	"github.com/lever-dev/padel-backend/internal/services/organization"
 	"github.com/lever-dev/padel-backend/internal/services/reservation"
+	"github.com/lever-dev/padel-backend/internal/services/user"
 	"github.com/rs/zerolog"
 	"github.com/rs/zerolog/log"
 	"github.com/spf13/cobra"
@@ -45,7 +47,7 @@ var serveCmd = &cobra.Command{
 			log.Fatal().Err(err).Msg("failed to connect to postgres")
 		}
 
-		usersRepo := users.NewRepository(cfg.Postgres.ConnectionURL)
+		usersRepo := userRepo.NewRepository(cfg.Postgres.ConnectionURL)
 		if err := usersRepo.Connect(ctx); err != nil {
 			log.Fatal().Err(err).Msg("failed to connect to postgres")
 		}
@@ -63,14 +65,23 @@ var serveCmd = &cobra.Command{
 		courtService := court.NewService(courtRepo)
 		authService := auth.NewService(usersRepo)
 		organizationService := organization.NewService(organizationRepo)
+		uService := user.NewService(usersRepo)
 
+		userHandler := httpPkg.NewUserHandler(uService)
 		organizationHandler := httpPkg.NewOrganizationHandler(organizationService)
 		reservationHandler := httpPkg.NewReservationHandler(reservationService)
 		courtHandler := httpPkg.NewCourtHandler(courtService)
 		authHandler := httpPkg.NewAuthHandler(authService)
 		authMiddleware := httpPkg.NewAuthMiddleware(authService)
 
-		router := httpPkg.NewRouter(reservationHandler, organizationHandler, courtHandler, authHandler, authMiddleware)
+		router := httpPkg.NewRouter(
+			reservationHandler,
+			organizationHandler,
+			courtHandler,
+			userHandler,
+			authHandler,
+			authMiddleware,
+		)
 
 		httpServer := http.Server{
 			Addr:              cfg.HTTPServerAddr,
